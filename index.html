@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+    <meta name="theme-color" content="#f5eef2">
+    <meta name="background-color" content="#faf7f5">
+    <meta name="description" content="把一起走过的日子，慢慢写成回忆。一个温柔的情侣日记与回忆小站。">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="我们的日记">
+    <title>我们的日记</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="icons/icon-app.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="icons/icon-app.svg">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app-frame">
+
+    <!-- 顶部标题栏 -->
+    <div class="app-titlebar">
+        <h1 id="app-title">我们的日记</h1>
+    </div>
+
+    <!-- 内容区域 -->
+    <div class="app-content" id="app-content">
+
+        <!-- ===== Tab 1: 首页 ===== -->
+        <div class="tab-panel active" id="tab-home">
+            <div class="home-section">
+                <div class="couple-display">
+                    <div class="avatar avatar-him" data-key="avatar-him" onclick="this.querySelector('input').click()">
+                        <input type="file" accept="image/*" onchange="previewAvatar(this)">
+                        <img alt="他">
+                        <div class="avatar-placeholder">
+                            <span class="icon">+</span>
+                            <span class="label">上传他</span>
+                        </div>
+                    </div>
+                    <div class="heartbeat-line">
+                        <svg viewBox="0 0 200 60">
+                            <path class="ecg-glow" d="M 0,30 L 40,30 L 55,30 L 65,10 L 75,50 L 82,5 L 90,48 L 100,25 L 110,30 L 140,30 L 160,30 L 200,30"/>
+                            <path class="ecg-path" d="M 0,30 L 40,30 L 55,30 L 65,10 L 75,50 L 82,5 L 90,48 L 100,25 L 110,30 L 140,30 L 160,30 L 200,30"/>
+                            <circle class="ecg-dot"/>
+                        </svg>
+                    </div>
+                    <div class="avatar avatar-her" data-key="avatar-her" onclick="this.querySelector('input').click()">
+                        <input type="file" accept="image/*" onchange="previewAvatar(this)">
+                        <img alt="她">
+                        <div class="avatar-placeholder">
+                            <span class="icon">+</span>
+                            <span class="label">上传她</span>
+                        </div>
+                    </div>
+                </div>
+                <h1 class="home-title">我们的日记</h1>
+                <p class="home-subtitle">把一起走过的日子，慢慢写成回忆</p>
+
+                <div class="home-shortcuts">
+                    <div class="shortcut-card" onclick="switchTab('tab-diary')">
+                        <div class="shortcut-icon sc-diary">✎</div>
+                        <div class="shortcut-info">
+                            <h3>情侣日记</h3>
+                            <p>记录今天想对彼此说的话</p>
+                        </div>
+                    </div>
+                    <div class="shortcut-card" onclick="switchTab('tab-journey')">
+                        <div class="shortcut-icon sc-journey">✦</div>
+                        <div class="shortcut-info">
+                            <h3>我们一起走过的路</h3>
+                            <p>收藏旅行、照片和共同回忆</p>
+                        </div>
+                    </div>
+                    <div class="shortcut-card" onclick="switchTab('tab-menu')">
+                        <div class="shortcut-icon sc-menu">♨</div>
+                        <div class="shortcut-info">
+                            <h3>Love Menu</h3>
+                            <p>属于我们的私房小餐厅</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== Tab 2: 情侣日记 ===== -->
+        <div class="tab-panel" id="tab-diary">
+            <div class="diary-form">
+                <h3>写一篇新日记</h3>
+                <div class="form-group">
+                    <label class="form-label">日 期</label>
+                    <input type="date" class="form-input" id="diary-date">
+                </div>
+                <div class="form-group">
+                    <label class="form-label his">他 说</label>
+                    <textarea class="form-textarea" id="diary-his" placeholder="写下他今天想说的话..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label hers">她 说</label>
+                    <textarea class="form-textarea" id="diary-hers" placeholder="写下她今天想说的话..."></textarea>
+                </div>
+                <button class="btn-primary" onclick="addDiary()">记 录 这 一 天</button>
+            </div>
+            <div class="diary-list" id="diary-list">
+                <div class="diary-card animate-in">
+                    <div class="diary-date">2026 年 3 月 18 日 · 周三</div>
+                    <div class="diary-section">
+                        <div class="diary-label his">他 说</div>
+                        <div class="diary-text his-border">今天下班的时候雨很大，你发消息让我等一下，然后撑着伞来接我。其实伞不大，我们两个都淋湿了一点，但那是今天最开心的时刻。</div>
+                    </div>
+                    <div class="diary-section">
+                        <div class="diary-label hers">她 说</div>
+                        <div class="diary-text hers-border">看到你在门口等我的样子，突然觉得下雨天也没那么讨厌了。回家路上你一直把伞往我这边偏，以为我没发现吗？</div>
+                    </div>
+                </div>
+                <div class="diary-card animate-in">
+                    <div class="diary-date">2026 年 3 月 10 日 · 周二</div>
+                    <div class="diary-section">
+                        <div class="diary-label his">他 说</div>
+                        <div class="diary-text his-border">周末你在沙发上看书看到睡着了，我本来想叫你，但又舍不得。给你盖了毯子，在旁边坐了一会儿，觉得这样的下午真好。</div>
+                    </div>
+                    <div class="diary-section">
+                        <div class="diary-label hers">她 说</div>
+                        <div class="diary-text hers-border">醒来的时候发现身上多了一条毯子，你在旁边安静地看手机。谢谢你没有叫醒我，那个午觉睡得特别安心。</div>
+                    </div>
+                </div>
+                <div class="diary-card animate-in">
+                    <div class="diary-date">2026 年 2 月 14 日 · 周六</div>
+                    <div class="diary-section">
+                        <div class="diary-label his">他 说</div>
+                        <div class="diary-text his-border">今年情人节没有去什么特别的地方，在家一起做了顿饭，虽然菜炒糊了一个，但笑了整晚。和你在一起，平淡的日子也很甜。</div>
+                    </div>
+                    <div class="diary-section">
+                        <div class="diary-label hers">她 说</div>
+                        <div class="diary-text hers-border">你系围裙的样子真的好好笑，但是很认真切菜的时候又很帅。我觉得最好的情人节就是这样——不用多隆重，有你在就够了。</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== Tab 3: 我们一起走过的路 ===== -->
+        <div class="tab-panel" id="tab-journey">
+            <div class="memory-list" id="memory-list"></div>
+            <button class="btn-add-float" onclick="addMemory()">+ 新 增 回 忆</button>
+        </div>
+
+        <!-- ===== Tab 4: Love Menu ===== -->
+        <div class="tab-panel" id="tab-menu">
+            <p class="section-subtitle">把喜欢的味道，也放进我们的日常里</p>
+            <div class="menu-top-bar">
+                <button class="btn-add-menu" onclick="openMenuModal(-1)">+ 新 增 菜 品</button>
+            </div>
+            <div class="menu-list" id="menu-list"></div>
+            <div class="menu-empty" id="menu-empty" style="display:none;">还没有菜品，点击上方按钮添加第一道菜吧</div>
+        </div>
+
+    </div>
+
+    <!-- 底部导航栏 -->
+    <nav class="app-tabbar">
+        <button class="tab-btn active" data-tab="tab-home" onclick="switchTab('tab-home')">
+            <span class="tab-icon">♡</span>
+            <span class="tab-label">首页</span>
+        </button>
+        <button class="tab-btn" data-tab="tab-diary" onclick="switchTab('tab-diary')">
+            <span class="tab-icon">✎</span>
+            <span class="tab-label">日记</span>
+        </button>
+        <button class="tab-btn" data-tab="tab-journey" onclick="switchTab('tab-journey')">
+            <span class="tab-icon">✦</span>
+            <span class="tab-label">回忆</span>
+        </button>
+        <button class="tab-btn" data-tab="tab-menu" onclick="switchTab('tab-menu')">
+            <span class="tab-icon">♨</span>
+            <span class="tab-label">菜单</span>
+        </button>
+    </nav>
+
+</div>
+
+<!-- 菜品编辑弹窗 -->
+<div class="menu-modal-overlay" id="menu-modal-overlay" onclick="closeMenuModalOnOverlay(event)">
+    <div class="menu-modal">
+        <h3 id="menu-modal-title">新增菜品</h3>
+        <div class="modal-photo-upload" onclick="this.querySelector('input').click()">
+            <input type="file" accept="image/*" onchange="handleModalPhoto(this)">
+            <img id="modal-photo-preview" alt="菜品照片">
+            <div class="upload-hint">
+                <span>+</span>
+                <span>点击上传菜品照片</span>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="form-label">菜 名</label>
+            <input class="form-input" id="modal-menu-name" placeholder="给这道菜起个名字...">
+        </div>
+        <div class="form-group">
+            <label class="form-label">描 述</label>
+            <textarea class="form-textarea" id="modal-menu-desc" placeholder="关于这道菜的故事或味道..."></textarea>
+        </div>
+        <div class="form-group">
+            <label class="form-label">价 格</label>
+            <input class="form-input" id="modal-menu-price" placeholder="可以是真实价格，也可以是爱的价格~">
+        </div>
+        <div class="modal-actions">
+            <button class="btn-sm" onclick="closeMenuModal()">取 消</button>
+            <button class="btn-sm btn-save" onclick="saveMenuFromModal()">保 存</button>
+        </div>
+    </div>
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>

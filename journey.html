@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我们一起走过的路 · 我们的日记</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="standalone-page inner-page">
+        <div class="page-header">
+            <a class="back-btn" href="index.html#nav">← 返 回</a>
+            <h2>我们一起走过的路</h2>
+            <div class="divider"></div>
+        </div>
+
+        <div class="memory-list" id="memory-list"></div>
+        <button class="btn-add-memory" onclick="addMemory()">+ 新 增 回 忆</button>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        /* ====== 回忆相册管理 ====== */
+        var defaultMemories = [
+            {
+                location: '杭州 · 西湖',
+                date: '2025 年 10 月',
+                desc: '那天下着小雨，湖面上雾蒙蒙的。你说雨天的西湖最美，我说有你在的西湖最美。虽然有点傻，但你笑了，那个画面我一直记得。',
+                photos: ['', '', '']
+            },
+            {
+                location: '厦门 · 环岛路',
+                date: '2025 年 8 月',
+                desc: '沿着海边骑了很久的车，风很大，你在后座一直笑。后来我们坐在礁石上看日落，你靠在我肩上，什么都没说，但那是我最幸福的傍晚。',
+                photos: ['', '', '']
+            },
+            {
+                location: '我们的小家',
+                date: '2025 年 12 月',
+                desc: '第一次一起布置圣诞树，灯串缠了好几遍才弄好。你挂上最后一颗星星的时候，整个房间亮了起来。那一刻我想，这就是家的感觉。',
+                photos: ['', '', '']
+            }
+        ];
+
+        function getMemories() {
+            var saved = localStorage.getItem('couple-memories');
+            return saved ? JSON.parse(saved) : defaultMemories;
+        }
+
+        function saveMemories(data) {
+            try { localStorage.setItem('couple-memories', JSON.stringify(data)); } catch(ex) {}
+        }
+
+        function buildPhotoSlotHTML(src, label) {
+            var loadedClass = src ? ' loaded' : '';
+            var srcAttr = src ? ' src="' + src + '"' : '';
+            return '<div class="photo-slot" onclick="this.querySelector(\'input\').click()">'
+                 + '<input type="file" accept="image/*" onchange="handleMemoryPhoto(this)">'
+                 + '<img alt="照片"' + srcAttr + ' class="' + loadedClass + '">'
+                 + '<div class="slot-placeholder"><span class="slot-icon">+</span><span class="slot-label">' + (label || '添加照片') + '</span></div>'
+                 + '</div>';
+        }
+
+        function renderMemoryCard(item, index) {
+            var card = document.createElement('div');
+            card.className = 'memory-card animate-in';
+            card.dataset.index = index;
+
+            var gridHTML = '<div class="photo-grid">';
+            gridHTML += buildPhotoSlotHTML(item.photos[0], '添加封面照片');
+            gridHTML += buildPhotoSlotHTML(item.photos[1], '添加照片');
+            gridHTML += buildPhotoSlotHTML(item.photos[2], '添加照片');
+            gridHTML += '</div>';
+
+            var infoHTML = '<div class="memory-info">'
+                + '<div class="memory-meta">'
+                + '<span class="memory-location">' + escapeHtml(item.location) + '</span>'
+                + '<span class="memory-date">' + escapeHtml(item.date) + '</span>'
+                + '</div>'
+                + '<p class="memory-desc">' + escapeHtml(item.desc) + '</p>'
+                + '<div class="memory-actions">'
+                + '<button class="btn-sm" onclick="editMemory(' + index + ')">编 辑</button>'
+                + '<button class="btn-sm danger" onclick="deleteMemory(' + index + ')">删 除</button>'
+                + '</div></div>';
+
+            var editHTML = '<div class="memory-edit">'
+                + '<div class="form-group form-row">'
+                + '<div class="form-group"><label class="form-label">地 点</label>'
+                + '<input class="form-input edit-location" value="' + escapeAttr(item.location) + '"></div>'
+                + '<div class="form-group"><label class="form-label">日 期</label>'
+                + '<input class="form-input edit-date" value="' + escapeAttr(item.date) + '"></div>'
+                + '</div>'
+                + '<div class="form-group"><label class="form-label">回忆文案</label>'
+                + '<textarea class="form-textarea edit-desc">' + escapeHtml(item.desc) + '</textarea></div>'
+                + '<div class="edit-actions">'
+                + '<button class="btn-sm" onclick="saveMemoryEdit(' + index + ')">保 存</button>'
+                + '<button class="btn-sm" onclick="cancelMemoryEdit(' + index + ')">取 消</button>'
+                + '</div></div>';
+
+            card.innerHTML = gridHTML + infoHTML + editHTML;
+            return card;
+        }
+
+        function renderAllMemories() {
+            var list = document.getElementById('memory-list');
+            list.innerHTML = '';
+            var data = getMemories();
+            data.forEach(function(item, i) {
+                list.appendChild(renderMemoryCard(item, i));
+            });
+        }
+
+        function editMemory(index) {
+            var card = document.querySelector('.memory-card[data-index="' + index + '"]');
+            card.classList.add('editing');
+        }
+
+        function cancelMemoryEdit(index) {
+            var card = document.querySelector('.memory-card[data-index="' + index + '"]');
+            card.classList.remove('editing');
+            var data = getMemories();
+            var slots = card.querySelectorAll('.photo-slot');
+            slots.forEach(function(slot, i) {
+                var img = slot.querySelector('img');
+                var src = data[index].photos[i] || '';
+                if (src) { img.src = src; img.classList.add('loaded'); }
+                else { img.removeAttribute('src'); img.classList.remove('loaded'); }
+            });
+        }
+
+        function saveMemoryEdit(index) {
+            var card = document.querySelector('.memory-card[data-index="' + index + '"]');
+            var data = getMemories();
+
+            data[index].location = card.querySelector('.edit-location').value.trim() || '未命名地点';
+            data[index].date = card.querySelector('.edit-date').value.trim() || '';
+            data[index].desc = card.querySelector('.edit-desc').value.trim() || '';
+
+            var slots = card.querySelectorAll('.photo-slot img');
+            data[index].photos = [];
+            slots.forEach(function(img) {
+                data[index].photos.push(img.classList.contains('loaded') ? img.src : '');
+            });
+
+            saveMemories(data);
+            renderAllMemories();
+        }
+
+        function deleteMemory(index) {
+            if (!confirm('确定要删除这条回忆吗？')) return;
+            var data = getMemories();
+            data.splice(index, 1);
+            saveMemories(data);
+            renderAllMemories();
+        }
+
+        function addMemory() {
+            var data = getMemories();
+            data.push({ location: '', date: '', desc: '', photos: ['', '', ''] });
+            saveMemories(data);
+            renderAllMemories();
+
+            var lastIndex = data.length - 1;
+            var newCard = document.querySelector('.memory-card[data-index="' + lastIndex + '"]');
+            newCard.classList.add('visible');
+            newCard.classList.add('editing');
+            setTimeout(function() { newCard.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 100);
+        }
+
+        function handleMemoryPhoto(input) {
+            var file = input.files[0];
+            if (!file) return;
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                var img = input.parentElement.querySelector('img');
+                img.src = e.target.result;
+                img.classList.add('loaded');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        renderAllMemories();
+        initStandalonePage();
+    </script>
+
+</body>
+</html>

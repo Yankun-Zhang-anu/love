@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>情侣日记 · 我们的日记</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="standalone-page inner-page">
+        <div class="page-header">
+            <a class="back-btn" href="index.html#nav">← 返 回</a>
+            <h2>情侣日记</h2>
+            <div class="divider"></div>
+        </div>
+
+        <div class="diary-form">
+            <h3>写一篇新日记</h3>
+            <div class="form-group">
+                <label class="form-label">日 期</label>
+                <input type="date" class="form-input" id="diary-date">
+            </div>
+            <div class="form-group">
+                <label class="form-label his">他 说</label>
+                <textarea class="form-textarea" id="diary-his" placeholder="写下他今天想说的话..."></textarea>
+            </div>
+            <div class="form-group">
+                <label class="form-label hers">她 说</label>
+                <textarea class="form-textarea" id="diary-hers" placeholder="写下她今天想说的话..."></textarea>
+            </div>
+            <button class="btn-add" onclick="addDiary()">记 录 这 一 天</button>
+        </div>
+
+        <div class="diary-list" id="diary-list">
+            <!-- 默认日记（如果 localStorage 无数据则显示） -->
+            <div class="diary-card animate-in">
+                <div class="diary-date">2026 年 3 月 18 日 · 周三</div>
+                <div class="diary-section">
+                    <div class="diary-label his">他 说</div>
+                    <div class="diary-text his-border">今天下班的时候雨很大，你发消息让我等一下，然后撑着伞来接我。其实伞不大，我们两个都淋湿了一点，但那是今天最开心的时刻。</div>
+                </div>
+                <div class="diary-section">
+                    <div class="diary-label hers">她 说</div>
+                    <div class="diary-text hers-border">看到你在门口等我的样子，突然觉得下雨天也没那么讨厌了。回家路上你一直把伞往我这边偏，以为我没发现吗？</div>
+                </div>
+            </div>
+            <div class="diary-card animate-in">
+                <div class="diary-date">2026 年 3 月 10 日 · 周二</div>
+                <div class="diary-section">
+                    <div class="diary-label his">他 说</div>
+                    <div class="diary-text his-border">周末你在沙发上看书看到睡着了，我本来想叫你，但又舍不得。给你盖了毯子，在旁边坐了一会儿，觉得这样的下午真好。</div>
+                </div>
+                <div class="diary-section">
+                    <div class="diary-label hers">她 说</div>
+                    <div class="diary-text hers-border">醒来的时候发现身上多了一条毯子，你在旁边安静地看手机。谢谢你没有叫醒我，那个午觉睡得特别安心。</div>
+                </div>
+            </div>
+            <div class="diary-card animate-in">
+                <div class="diary-date">2026 年 2 月 14 日 · 周六</div>
+                <div class="diary-section">
+                    <div class="diary-label his">他 说</div>
+                    <div class="diary-text his-border">今年情人节没有去什么特别的地方，在家一起做了顿饭，虽然菜炒糊了一个，但笑了整晚。和你在一起，平淡的日子也很甜。</div>
+                </div>
+                <div class="diary-section">
+                    <div class="diary-label hers">她 说</div>
+                    <div class="diary-text hers-border">你系围裙的样子真的好好笑，但是很认真切菜的时候又很帅。我觉得最好的情人节就是这样——不用多隆重，有你在就够了。</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        /* ====== 新增日记 ====== */
+        function addDiary() {
+            var dateInput = document.getElementById('diary-date');
+            var hisInput = document.getElementById('diary-his');
+            var hersInput = document.getElementById('diary-hers');
+
+            var hisText = hisInput.value.trim();
+            var hersText = hersInput.value.trim();
+            if (!hisText && !hersText) return;
+
+            var weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+            var dateStr;
+            if (dateInput.value) {
+                var d = new Date(dateInput.value + 'T00:00:00');
+                dateStr = d.getFullYear() + ' 年 ' + (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日 · 周' + weekdays[d.getDay()];
+            } else {
+                var d = new Date();
+                dateStr = d.getFullYear() + ' 年 ' + (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日 · 周' + weekdays[d.getDay()];
+            }
+
+            var card = document.createElement('div');
+            card.className = 'diary-card animate-in';
+
+            var html = '<div class="diary-date">' + escapeHtml(dateStr) + '</div>';
+            if (hisText) {
+                html += '<div class="diary-section"><div class="diary-label his">他 说</div>'
+                      + '<div class="diary-text his-border">' + escapeHtml(hisText) + '</div></div>';
+            }
+            if (hersText) {
+                html += '<div class="diary-section"><div class="diary-label hers">她 说</div>'
+                      + '<div class="diary-text hers-border">' + escapeHtml(hersText) + '</div></div>';
+            }
+            card.innerHTML = html;
+
+            var list = document.getElementById('diary-list');
+            list.prepend(card);
+            requestAnimationFrame(function() {
+                requestAnimationFrame(function() { card.classList.add('visible'); });
+            });
+
+            dateInput.value = '';
+            hisInput.value = '';
+            hersInput.value = '';
+            saveDiaries();
+        }
+
+        /* ====== 日记持久化 ====== */
+        function saveDiaries() {
+            var cards = document.querySelectorAll('#diary-list .diary-card');
+            var data = [];
+            cards.forEach(function(card) {
+                var date = card.querySelector('.diary-date').textContent;
+                var hisEl = card.querySelector('.his-border');
+                var hersEl = card.querySelector('.hers-border');
+                data.push({
+                    date: date,
+                    his: hisEl ? hisEl.textContent : '',
+                    hers: hersEl ? hersEl.textContent : ''
+                });
+            });
+            try { localStorage.setItem('couple-diaries', JSON.stringify(data)); } catch(ex) {}
+        }
+
+        (function loadSavedDiaries() {
+            var saved = localStorage.getItem('couple-diaries');
+            if (!saved) return;
+            var data = JSON.parse(saved);
+            var list = document.getElementById('diary-list');
+            list.innerHTML = '';
+            data.forEach(function(item) {
+                var card = document.createElement('div');
+                card.className = 'diary-card animate-in';
+                var html = '<div class="diary-date">' + item.date + '</div>';
+                if (item.his) {
+                    html += '<div class="diary-section"><div class="diary-label his">他 说</div>'
+                          + '<div class="diary-text his-border">' + item.his + '</div></div>';
+                }
+                if (item.hers) {
+                    html += '<div class="diary-section"><div class="diary-label hers">她 说</div>'
+                          + '<div class="diary-text hers-border">' + item.hers + '</div></div>';
+                }
+                card.innerHTML = html;
+                list.appendChild(card);
+            });
+        })();
+
+        initStandalonePage();
+    </script>
+
+</body>
+</html>

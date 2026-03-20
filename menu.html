@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Love Menu · 我们的日记</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="standalone-page inner-page">
+        <div class="page-header">
+            <a class="back-btn" href="index.html#nav">← 返 回</a>
+            <h2>Love Menu</h2>
+            <p class="menu-subtitle">把喜欢的味道，也放进我们的日常里</p>
+            <div class="divider"></div>
+        </div>
+
+        <div class="menu-top-bar">
+            <button class="btn-add-menu" onclick="openMenuModal(-1)">+ 新 增 菜 品</button>
+        </div>
+        <div class="menu-list" id="menu-list"></div>
+        <div class="menu-empty" id="menu-empty" style="display:none;">还没有菜品，点击上方按钮添加第一道菜吧</div>
+    </div>
+
+    <!-- 菜品编辑弹窗 -->
+    <div class="menu-modal-overlay" id="menu-modal-overlay" onclick="closeMenuModalOnOverlay(event)">
+        <div class="menu-modal">
+            <h3 id="menu-modal-title">新增菜品</h3>
+            <div class="modal-photo-upload" onclick="this.querySelector('input').click()">
+                <input type="file" accept="image/*" onchange="handleModalPhoto(this)">
+                <img id="modal-photo-preview" alt="菜品照片">
+                <div class="upload-hint">
+                    <span>+</span>
+                    <span>点击上传菜品照片</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">菜 名</label>
+                <input class="form-input" id="modal-menu-name" placeholder="给这道菜起个名字...">
+            </div>
+            <div class="form-group">
+                <label class="form-label">描 述</label>
+                <textarea class="form-textarea" id="modal-menu-desc" placeholder="关于这道菜的故事或味道..."></textarea>
+            </div>
+            <div class="form-group">
+                <label class="form-label">价 格</label>
+                <input class="form-input" id="modal-menu-price" placeholder="可以是真实价格，也可以是爱的价格~">
+            </div>
+            <div class="modal-actions">
+                <button class="btn-sm" onclick="closeMenuModal()">取 消</button>
+                <button class="btn-sm btn-save" onclick="saveMenuFromModal()">保 存</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        /* ====== Love Menu 管理 ====== */
+        var defaultMenuItems = [
+            {
+                name: '草莓吐司',
+                desc: '周末早晨你做的第一道菜，虽然面包烤焦了一点，但加了满满的草莓和奶油，是最甜的早餐。',
+                price: '一个拥抱',
+                photo: ''
+            },
+            {
+                name: '番茄意面',
+                desc: '我们第一次一起下厨的作品，酱汁溅到了你的围裙上，但味道意外地好。',
+                price: '一个亲亲',
+                photo: ''
+            },
+            {
+                name: '热可可',
+                desc: '冬天夜里的专属饮品，你总是往我的杯子里多加一颗棉花糖。',
+                price: '窝在沙发看一部电影',
+                photo: ''
+            }
+        ];
+
+        function getMenuItems() {
+            var saved = localStorage.getItem('love-menu');
+            return saved ? JSON.parse(saved) : defaultMenuItems;
+        }
+
+        function saveMenuItems(data) {
+            try { localStorage.setItem('love-menu', JSON.stringify(data)); } catch(ex) {}
+        }
+
+        var menuEditingIndex = -1;
+
+        function renderMenuCard(item, index) {
+            var card = document.createElement('div');
+            card.className = 'menu-card animate-in';
+            card.dataset.index = index;
+
+            var photoLoadedClass = item.photo ? ' loaded' : '';
+            var photoSrc = item.photo ? ' src="' + escapeAttr(item.photo) + '"' : '';
+
+            var photoHTML = '<div class="menu-photo">'
+                + '<img alt="菜品照片"' + photoSrc + ' class="' + photoLoadedClass + '">'
+                + '<div class="photo-placeholder"><span class="ph-icon">+</span><span class="ph-text">暂无照片</span></div>'
+                + '</div>';
+
+            var priceDisplay = item.price ? escapeHtml(item.price) : '';
+
+            var bodyHTML = '<div class="menu-body">'
+                + '<div class="menu-name">' + escapeHtml(item.name || '未命名菜品') + '</div>'
+                + '<div class="menu-desc">' + escapeHtml(item.desc) + '</div>'
+                + '<div class="menu-price-row">'
+                + '<span class="menu-price">' + priceDisplay + '</span>'
+                + '<span class="menu-card-actions">'
+                + '<button class="btn-sm" onclick="openMenuModal(' + index + ')">编 辑</button>'
+                + '<button class="btn-sm danger" onclick="deleteMenuItem(' + index + ')">删 除</button>'
+                + '</span></div></div>';
+
+            card.innerHTML = photoHTML + bodyHTML;
+            return card;
+        }
+
+        function renderAllMenu() {
+            var list = document.getElementById('menu-list');
+            var empty = document.getElementById('menu-empty');
+            list.innerHTML = '';
+            var data = getMenuItems();
+            if (data.length === 0) {
+                empty.style.display = 'block';
+            } else {
+                empty.style.display = 'none';
+                data.forEach(function(item, i) {
+                    list.appendChild(renderMenuCard(item, i));
+                });
+            }
+        }
+
+        function openMenuModal(index) {
+            menuEditingIndex = index;
+            var overlay = document.getElementById('menu-modal-overlay');
+            var title = document.getElementById('menu-modal-title');
+            var nameInput = document.getElementById('modal-menu-name');
+            var descInput = document.getElementById('modal-menu-desc');
+            var priceInput = document.getElementById('modal-menu-price');
+            var photoPreview = document.getElementById('modal-photo-preview');
+
+            if (index >= 0) {
+                title.textContent = '编辑菜品';
+                var data = getMenuItems();
+                var item = data[index];
+                nameInput.value = item.name;
+                descInput.value = item.desc;
+                priceInput.value = item.price;
+                if (item.photo) {
+                    photoPreview.src = item.photo;
+                    photoPreview.classList.add('loaded');
+                } else {
+                    photoPreview.removeAttribute('src');
+                    photoPreview.classList.remove('loaded');
+                }
+            } else {
+                title.textContent = '新增菜品';
+                nameInput.value = '';
+                descInput.value = '';
+                priceInput.value = '';
+                photoPreview.removeAttribute('src');
+                photoPreview.classList.remove('loaded');
+            }
+
+            overlay.style.display = 'flex';
+            requestAnimationFrame(function() {
+                requestAnimationFrame(function() {
+                    overlay.classList.add('show');
+                });
+            });
+            nameInput.focus();
+        }
+
+        function closeMenuModal() {
+            var overlay = document.getElementById('menu-modal-overlay');
+            overlay.classList.remove('show');
+            setTimeout(function() {
+                overlay.style.display = 'none';
+            }, 350);
+        }
+
+        function closeMenuModalOnOverlay(e) {
+            if (e.target === e.currentTarget) closeMenuModal();
+        }
+
+        function saveMenuFromModal() {
+            var data = getMenuItems();
+            var nameInput = document.getElementById('modal-menu-name');
+            var descInput = document.getElementById('modal-menu-desc');
+            var priceInput = document.getElementById('modal-menu-price');
+            var photoPreview = document.getElementById('modal-photo-preview');
+
+            var item = {
+                name: nameInput.value.trim() || '未命名菜品',
+                desc: descInput.value.trim(),
+                price: priceInput.value.trim(),
+                photo: photoPreview.classList.contains('loaded') ? photoPreview.src : ''
+            };
+
+            if (menuEditingIndex >= 0) {
+                data[menuEditingIndex] = item;
+            } else {
+                data.push(item);
+            }
+
+            saveMenuItems(data);
+            renderAllMenu();
+            closeMenuModal();
+
+            if (menuEditingIndex < 0) {
+                var lastIndex = data.length - 1;
+                setTimeout(function() {
+                    var newCard = document.querySelector('.menu-card[data-index="' + lastIndex + '"]');
+                    if (newCard) {
+                        newCard.classList.add('visible');
+                        newCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                }, 100);
+            }
+        }
+
+        function deleteMenuItem(index) {
+            if (!confirm('确定要删除这道菜吗？')) return;
+            var data = getMenuItems();
+            data.splice(index, 1);
+            saveMenuItems(data);
+            renderAllMenu();
+        }
+
+        function handleModalPhoto(input) {
+            var file = input.files[0];
+            if (!file) return;
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                var img = document.getElementById('modal-photo-preview');
+                img.src = e.target.result;
+                img.classList.add('loaded');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        renderAllMenu();
+        initStandalonePage();
+    </script>
+
+</body>
+</html>

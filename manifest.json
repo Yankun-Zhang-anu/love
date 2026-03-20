@@ -1,0 +1,25 @@
+{
+  "name": "我们的日记",
+  "short_name": "恋爱日记",
+  "description": "把一起走过的日子，慢慢写成回忆。",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#f5eef2",
+  "background_color": "#faf7f5",
+  "icons": [
+    {
+      "src": "icons/icon-app.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-app.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="512" height="512" rx="120" fill="url(#bg)"/>
+  <rect x="34" y="34" width="444" height="444" rx="104" fill="url(#panel)" stroke="#FFFFFF" stroke-opacity="0.38" stroke-width="2"/>
+  <path d="M257.616 170C286.428 130.362 350 140.62 350 199.35C350 265.797 262.971 321.064 256 326C249.029 321.064 162 265.797 162 199.35C162 140.62 225.572 130.362 254.384 170L256 172.224L257.616 170Z" fill="url(#heart)"/>
+  <path d="M163 347C163 336.507 171.507 328 182 328H330C340.493 328 349 336.507 349 347V352C349 363.598 339.598 373 328 373H184C172.402 373 163 363.598 163 352V347Z" fill="#FFF8FB" fill-opacity="0.78"/>
+  <path d="M193 350H319" stroke="#D4A0B0" stroke-width="14" stroke-linecap="round" stroke-dasharray="0 24 140 24 0"/>
+  <circle cx="256" cy="350" r="11" fill="#D4A0B0"/>
+  <defs>
+    <linearGradient id="bg" x1="62.5" y1="45.5" x2="454" y2="468.5" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FAF7F5"/>
+      <stop offset="0.48" stop-color="#F5EEF2"/>
+      <stop offset="1" stop-color="#EEE5EF"/>
+    </linearGradient>
+    <linearGradient id="panel" x1="84" y1="76" x2="430.5" y2="451" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF" stop-opacity="0.6"/>
+      <stop offset="1" stop-color="#FFF7FA" stop-opacity="0.22"/>
+    </linearGradient>
+    <linearGradient id="heart" x1="182" y1="148" x2="339" y2="318" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#E6C0CE"/>
+      <stop offset="1" stop-color="#C98AA0"/>
+    </linearGradient>
+  </defs>
+</svg>
